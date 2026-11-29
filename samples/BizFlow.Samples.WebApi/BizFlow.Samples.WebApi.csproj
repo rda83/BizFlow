@@ -11,9 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\BizFlow.ExecutionJournal.Logger\BizFlow.ExecutionJournal.Logger.csproj" />
-    <ProjectReference Include="..\..\src\BizFlow.Schedules.Cron\BizFlow.Schedules.Cron.csproj" />
-    <ProjectReference Include="..\..\src\BizFlow.Schedules.Interval\BizFlow.Schedules.Interval.csproj" />
+    <ProjectReference Include="..\..\src\Journals\BizFlow.ExecutionJournal.Logger\BizFlow.ExecutionJournal.Logger.csproj" />
+    <ProjectReference Include="..\..\src\Schedules\BizFlow.Schedules.Cron\BizFlow.Schedules.Cron.csproj" />
+    <ProjectReference Include="..\..\src\Schedules\BizFlow.Schedules.Interval\BizFlow.Schedules.Interval.csproj" />
     <ProjectReference Include="..\..\src\Core\BizFlow.Abstractions\BizFlow.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\Core\BizFlow.Core\BizFlow.Core.csproj" />
   </ItemGroup>
