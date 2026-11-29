@@ -5,9 +5,11 @@ namespace BizFlow.ExecutionJournal.Logger
 {
     public static class ServiceRegistration
     {
-        public static void AddExecutionJournalLogger(this IServiceCollection services)
+        public static IServiceCollection AddExecutionJournalLogger(this IServiceCollection services)
         {
             services.AddSingleton<IExecutionJournal, ExecutionJournalLogger>();
+
+            return services;
         }
     }
 }
