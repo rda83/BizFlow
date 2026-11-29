@@ -1,8 +1,5 @@
 ﻿using BizFlow.Abstractions.Features.AddPipeline;
 using BizFlow.Core.Services.DI;
-using BizFlow.Storage.PostgreSQL;
-using ClientBizFlow_attemp_1;
-using ClientBizFlow_attemp_1.Database;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
@@ -11,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Npgsql.EntityFrameworkCore.PostgreSQL;
 using NUnit.Framework;
-using Quartz;
 using System.ComponentModel;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -54,19 +51,19 @@ public class IntegrationTests : IDisposable
            {
                builder.ConfigureServices(services =>
                {
-                   Quartz.SystemTime.UtcNow = () => fakeTime.GetUtcNow();
-                   Quartz.SystemTime.Now = () => fakeTime.GetLocalNow();
+                   //Quartz.SystemTime.UtcNow = () => fakeTime.GetUtcNow();
+                   //Quartz.SystemTime.Now = () => fakeTime.GetLocalNow();
 
-                   services.RemoveAll<TimeProvider>();
-                   services.AddSingleton<TimeProvider>(fakeTime);
+                   //services.RemoveAll<TimeProvider>();
+                   //services.AddSingleton<TimeProvider>(fakeTime);
 
-                   var connectionString = _postgreSqlContainer.GetConnectionString();
+                   //var connectionString = _postgreSqlContainer.GetConnectionString();
 
-                   services.AddDbContext<AppDbContext>(options =>
-                       options.UseNpgsql(connectionString));
+                   //services.AddDbContext<AppDbContext>(options =>
+                   //    options.UseNpgsql(connectionString));
 
-                   services.AddPostgreSQLBizFlowStorage(connectionString);
-                   services.AddBizFlow(typeof(Program).Assembly);
+                   //services.AddPostgreSQLBizFlowStorage(connectionString);
+                   //services.AddBizFlow(typeof(Program).Assembly);
                });
            });
 

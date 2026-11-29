@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\BizFlow.Schedules.Interval\BizFlow.Schedules.Interval.csproj" />
+    <ProjectReference Include="..\..\src\Schedules\BizFlow.Schedules.Interval\BizFlow.Schedules.Interval.csproj" />
   </ItemGroup>
 
   <ItemGroup>
