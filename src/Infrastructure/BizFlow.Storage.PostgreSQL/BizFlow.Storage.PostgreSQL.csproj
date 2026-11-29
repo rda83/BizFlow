@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BizFlow.Infrastructure.Abstractions\BizFlow.Infrastructure.Abstractions.csproj" />
-    <ProjectReference Include="..\Core\BizFlow.Core\BizFlow.Core.csproj" />
+    <ProjectReference Include="..\..\Core\BizFlow.Core\BizFlow.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
