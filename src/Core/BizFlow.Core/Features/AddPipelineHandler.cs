@@ -1,86 +1,66 @@
-﻿//using BizFlow.Core.Internal.Shared;
+﻿
+using BizFlow.Abstractions;
 using BizFlow.Abstractions.Features.AddPipeline;
-using Microsoft.Extensions.DependencyInjection;
+using BizFlow.Abstractions.Model;
+using Microsoft.Extensions.Logging;
 
 namespace BizFlow.Core.Features
 {
-    internal class AddPipelineHandler : IAddPipelineHandler
+    /// <inheritdoc/>
+    public class AddPipelineHandler : IAddPipelineHandler
     {
-        //private readonly BizFlowJobManager _bizFlowJobManager;
-        private readonly IServiceScopeFactory _scopeFactory;
-        //private readonly IBizFlowStorage _storage;
+        private readonly IPipelineRegistry _pipelineRegistry;
+        private readonly ILogger<AddPipelineHandler> _logger;
 
-        //public AddPipelineHandler(BizFlowJobManager bizFlowJobManager, IServiceScopeFactory scopeFactory, IBizFlowStorage storage)
-        //{
-        //    _bizFlowJobManager = bizFlowJobManager;
-        //    _scopeFactory = scopeFactory;
-        //    _storage = storage;
-        //}
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AddPipelineHandler"/> class.
+        /// </summary>
+        /// <param name="pipelineRegistry">The registry used to store pipeline definitions.</param>
+        /// <param name="logger">The logger used for diagnostics.</param>
+        public AddPipelineHandler(IPipelineRegistry pipelineRegistry, ILogger<AddPipelineHandler> logger)
+        {
+            _pipelineRegistry = pipelineRegistry;
+            _logger = logger;
+        }
 
-        //public async Task<BizFlowChangingResult> AddPipelineAsync(AddPipelineCommand command,
-        //    CancellationToken cancellationToken = default)
-        //{
-        //    var result = new BizFlowChangingResult() { Success = true };
+        /// <inheritdoc/>
+        public async Task<BizFlowCommandResult> AddPipelineAsync(AddPipelineCommand command, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
 
-        //    var pipelineNameExist = await _storage.PipelineNameExistAsync(command.Name, cancellationToken);
-        //    if (pipelineNameExist)
-        //    {
-        //        result.Success = false;
-        //        result.Message = $"A pipeline with the name: {command.Name} already exists.";
-        //        return result;
-        //    }
+            var pipeline = new Pipeline()
+            {
+                Name = command.Name,
+                Schedule = command.Schedule,
+                Blocked = command.Blocked,
+                Description = command.Description,
+                PipelineItems = [ .. command.PipelineItems.Select(x => new PipelineItem()
+                {
+                    TypeOperationId = x.TypeOperationId,
+                    SortOrder = x.SortOrder,
+                    Description = x.Description,
+                    Blocked = x.Blocked,
+                    Options = x.Options,
+                })],
+            };
 
-        //    // TODO: check command.CronExpression
+            try
+            {
+                await _pipelineRegistry.CreateAsync(pipeline, ct);
+                _logger.LogInformation("Successfully created pipeline '{PipelineName}'", pipeline.Name);
 
-        //    using (var scope = _scopeFactory.CreateScope())
-        //    {
-        //        foreach (var item in command.PipelineItems)
-        //        {
-        //            DEL_IBizFlowWorker worker = scope.ServiceProvider
-        //                .GetRequiredKeyedService<DEL_IBizFlowWorker>(item.TypeOperationId);
-
-        //            var checkResult = await worker.CheckOptions(item.Options);
-
-        //            if (!checkResult.Success)
-        //            {
-        //                result.CheckItemsErrors.Add(new CheckItemsError()
-        //                {
-        //                    TypeOperationId = item.TypeOperationId,
-        //                    SortOrder = item.SortOrder,
-        //                    Description = item.Description,
-        //                    Message = checkResult.Message,
-        //                });
-        //            }
-        //        }
-        //    }
-
-        //    if (result.CheckItemsErrors.Any())
-        //    {
-        //        result.Success = false;
-        //        result.Message = $"Errors were found while validating pipeline item parameters.";
-        //        return result;
-        //    }
-
-        //    var pipeline = new Pipeline(); // TODO: Builder
-        //    pipeline.Name = command.Name;
-        //    //pipeline.CronExpression = command.CronExpression;
-        //    pipeline.Description = command.Description;
-        //    pipeline.Blocked = command.Blocked;
-        //    pipeline.PipelineItems = command.PipelineItems.Select(i =>
-        //    {
-        //        var item = new PipelineItem();
-        //        item.TypeOperationId = i.TypeOperationId;
-        //        item.SortOrder = i.SortOrder;
-        //        item.Description = i.Description;
-        //        item.Blocked = i.Blocked;
-        //        item.Options = i.Options;
-        //        return item;
-        //    }).ToList();
-            
-        //    await _storage.AddPipelineAsync(pipeline);
-        //    await _bizFlowJobManager.CrerateTrigger(command.Name, command.CronExpression);
-
-        //    return result;
-        //}
+                return BizFlowCommandResult.Ok();
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Failed to create pipeline '{PipelineName}': {Message}", pipeline.Name, ex.Message);
+                return BizFlowCommandResult.Fail(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error creating pipeline '{PipelineName}'", pipeline.Name);
+                return BizFlowCommandResult.Fail(ex.Message);
+            }
+        }
     }
 }

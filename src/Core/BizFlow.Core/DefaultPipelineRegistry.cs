@@ -78,8 +78,10 @@ namespace BizFlow.Core
         }
 
         /// <inheritdoc/>
-        public void Create(Pipeline pipeline)
+        public Task CreateAsync(Pipeline pipeline, CancellationToken ct = default)
         {
+            ct.ThrowIfCancellationRequested();
+
             if (pipeline is null)
                 throw new ArgumentNullException(nameof(pipeline));
 
@@ -128,6 +130,8 @@ namespace BizFlow.Core
                     "The pipeline will still be scheduled.",
                     pipeline.Name);
             }
+
+            return Task.CompletedTask;
         }
 
         /// <inheritdoc/>

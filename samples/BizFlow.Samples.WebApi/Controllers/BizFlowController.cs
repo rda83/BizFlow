@@ -1,19 +1,184 @@
 ﻿using BizFlow.Abstractions;
 using BizFlow.Abstractions.Features.AddPipeline;
 using BizFlow.Abstractions.Model;
+using BizFlow.Core.Features;
 using BizFlow.Core.Internal.Features.CancelPipeline;
 using BizFlow.Core.Internal.Features.StartNowPipeline;
 using BizFlow.Core.Internal.Features.StatusPipeline;
+using BizFlow.Schedules.Cron;
 using BizFlow.Schedules.Interval;
+using Cronos;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
 namespace BizFlow.Samples.WebApi.Controllers
 {
     [ApiController]
-    [Route("bizFlow")]
+    [Route("biz-flow")]
     public class BizFlowController : ControllerBase
     {
         public BizFlowController() { }
+
+        #region new-api
+
+        /// <summary>
+        /// Добавление нового пайплайна (interval)
+        /// </summary>
+        /// <returns>Результат выполнения операции</returns>
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BizFlowCommandResult))]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [Consumes("application/json")]
+        [HttpPost("new-pipeline-interval")]
+        public async Task<IActionResult> CreatePipelineIntervalAsync(
+            [FromServices] IAddPipelineHandler addPipelineHandler, 
+            [FromBody] AddIntervalPipelineRequest request, 
+            CancellationToken ct)
+        {
+            if (request.IntervalSeconds <= 0)
+            {
+                return BadRequest("IntervalSeconds must be greater than zero.");
+            }
+
+            // 1. Создаем расписание (TimeSpan.FromSeconds выбросит исключение, если вдруг что-то не так, но мы уже проверили)
+            var schedule = new IntervalSchedule(TimeSpan.FromSeconds(request.IntervalSeconds));
+
+            // 2. Формируем команду
+            var command = MapToCommand(request.Name, schedule, request.Description, request.Blocked, request.PipelineItems);
+
+            // 3. Вызываем хендлер
+            var result = await addPipelineHandler.AddPipelineAsync(command, ct);
+
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        /// <summary>
+        /// Добавление нового пайплайна (cron)
+        /// </summary>
+        /// <returns>Результат выполнения операции</returns>
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BizFlowCommandResult))]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [Consumes("application/json")]
+        [HttpPost("new-pipeline-cron")]
+        public async Task<IActionResult> CreatePipelineCronAsync(
+            [FromServices] IAddPipelineHandler addPipelineHandler,
+            [FromBody] AddCronPipelineRequest request,
+            CancellationToken ct)
+        {
+            TimeZoneInfo? timeZone = null;
+
+            // 1. Безопасно парсим часовой пояс
+            if (!string.IsNullOrWhiteSpace(request.TimeZoneId))
+            {
+                try
+                {
+                    timeZone = TimeZoneInfo.FindSystemTimeZoneById(request.TimeZoneId);
+                }
+                catch (TimeZoneNotFoundException)
+                {
+                    return BadRequest($"Time zone '{request.TimeZoneId}' not found on this system.");
+                }
+                catch (InvalidTimeZoneException)
+                {
+                    return BadRequest($"Time zone '{request.TimeZoneId}' is invalid.");
+                }
+            }
+
+            try
+            {
+                // 2. Создаем Cron-расписание (CronExpression.Parse выбросит CronFormatException, если выражение неверное)
+                var schedule = new CronSchedule(request.CronExpression, timeZone);
+
+                // 3. Формируем команду
+                var command = MapToCommand(request.Name, schedule, request.Description, request.Blocked, request.PipelineItems);
+
+                // 4. Вызываем хендлер
+                var result = await addPipelineHandler.AddPipelineAsync(command, ct);
+
+                return result.Success ? Ok(result) : BadRequest(result);
+            }
+            catch (Exception ex) when (ex is CronFormatException || ex is ArgumentException)
+            {
+                return BadRequest($"Invalid CRON expression: {ex.Message}");
+            }
+        }
+
+
+        private static AddPipelineCommand MapToCommand(
+            string name,
+            ISchedule schedule,
+            string? description,
+            bool blocked,
+            List<AddPipelineItemRequest> items)
+        {
+            return new AddPipelineCommand
+            {
+                Name = name,
+                Schedule = schedule,
+                Description = description,
+                Blocked = blocked,
+                PipelineItems = items.Select(x => new AddPipelineItemCommand
+                {
+                    TypeOperationId = x.TypeOperationId,
+                    SortOrder = x.SortOrder,
+                    Description = x.Description,
+                    Blocked = x.Blocked,
+                    Options = x.Options
+                }).ToList()
+            };
+        }
+
+        public class AddIntervalPipelineRequest
+        {
+            public string Name { get; set; } = string.Empty;
+
+            /// <summary>
+            /// Интервал выполнения в секундах.
+            /// </summary>
+            public int IntervalSeconds { get; set; }
+
+            public string? Description { get; set; }
+            public bool Blocked { get; set; }
+            public List<AddPipelineItemRequest> PipelineItems { get; set; } = [];
+        }
+
+        public class AddCronPipelineRequest
+        {
+            public string Name { get; set; } = string.Empty;
+
+            /// <summary>
+            /// CRON-выражение (например, "*/5 * * * *").
+            /// </summary>
+            public string CronExpression { get; set; } = string.Empty;
+
+            /// <summary>
+            /// Идентификатор часового пояса (например, "UTC", "Europe/Moscow", "America/New_York"). 
+            /// Если не указан, используется UTC.
+            /// </summary>
+            public string? TimeZoneId { get; set; }
+
+            public string? Description { get; set; }
+            public bool Blocked { get; set; }
+            public List<AddPipelineItemRequest> PipelineItems { get; set; } = [];
+        }
+
+        public class AddPipelineItemRequest
+        {
+            public string TypeOperationId { get; set; } = string.Empty;
+            public int SortOrder { get; set; }
+            public string? Description { get; set; }
+            public bool Blocked { get; set; }
+            public JsonElement Options { get; set; }
+        }
+
+
+        #endregion
+
+
+        // Добавление нового пайплайна - нужно сделать два метода для интервального и крон
+
+
 
         /// <summary>
         /// Добавление нового пайплайна
@@ -217,29 +382,29 @@ namespace BizFlow.Samples.WebApi.Controllers
         public async Task<IActionResult> CreatelPipelineTest([FromBody] AddPipelineCommand command,
             [FromServices] IPipelineRegistry pipelineRegistry)
         {
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
+            //if (!ModelState.IsValid)
+            //{
+            //    return BadRequest(ModelState);
+            //}
 
 
-            var newPipeline = new BizFlow.Abstractions.Model.Pipeline();
+            //var newPipeline = new BizFlow.Abstractions.Model.Pipeline();
 
-            newPipeline.Name = command.Name;
-            newPipeline.Description = command.Description;
-            newPipeline.Schedule = new IntervalSchedule(TimeSpan.FromSeconds(15)); // Только на время отладки
+            //newPipeline.Name = command.Name;
+            //newPipeline.Description = command.Description;
+            //newPipeline.Schedule = new IntervalSchedule(TimeSpan.FromSeconds(15)); // Только на время отладки
 
-            foreach (var item in command.PipelineItems)
-            {
-                var newItem = new BizFlow.Abstractions.Model.PipelineItem();
-                newItem.TypeOperationId = item.TypeOperationId;
-                newItem.Description = item.Description;
-                newItem.SortOrder = item.SortOrder;
+            //foreach (var item in command.PipelineItems)
+            //{
+            //    var newItem = new BizFlow.Abstractions.Model.PipelineItem();
+            //    newItem.TypeOperationId = item.TypeOperationId;
+            //    newItem.Description = item.Description;
+            //    newItem.SortOrder = item.SortOrder;
 
-                newPipeline.PipelineItems.Add(newItem);
-            }
+            //    newPipeline.PipelineItems.Add(newItem);
+            //}
 
-            pipelineRegistry.Create(newPipeline);
+            //pipelineRegistry.Create(newPipeline);
 
             return Ok();
         }

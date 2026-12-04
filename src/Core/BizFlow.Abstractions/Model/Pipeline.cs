@@ -11,12 +11,12 @@
         /// <value>
         /// The pipeline name. Defaults to <see cref="string.Empty"/>.
         /// </value>
-        public string Name { get; set; } = string.Empty;
+        public required string Name { get; set; }
 
         /// <summary>
         /// Gets or sets the schedule that dictates when this pipeline should be executed.
         /// </summary>
-        public ISchedule Schedule { get; set; }
+        public required ISchedule Schedule { get; set; }
 
         /// <summary>
         /// Gets or sets the collection of items (steps) that make up this pipeline.
@@ -24,7 +24,7 @@
         /// <value>
         /// A list of <see cref="PipelineItem"/> objects. Defaults to an empty list.
         /// </value>
-        public List<PipelineItem> PipelineItems { get; set; } = new List<PipelineItem>();
+        public List<PipelineItem> PipelineItems { get; set; } = [];
 
         /// <summary>
         /// Gets or sets an optional description providing more context about the pipeline's purpose.

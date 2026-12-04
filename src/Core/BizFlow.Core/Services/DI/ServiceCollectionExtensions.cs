@@ -1,5 +1,7 @@
 ﻿using BizFlow.Abstractions;
+using BizFlow.Abstractions.Features.AddPipeline;
 using BizFlow.Abstractions.Model;
+using BizFlow.Core.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Reflection;
@@ -47,6 +49,8 @@ namespace BizFlow.Core.Services.DI
 
             // Регистрируем интерфейс отмены выполнения, который смотрит на тот же экземпляр
             services.AddSingleton<ICancellationService>(sp => sp.GetRequiredService<BizFlowScheduler>());
+
+            services.AddScoped<IAddPipelineHandler, AddPipelineHandler>();
 
             return services;
         }

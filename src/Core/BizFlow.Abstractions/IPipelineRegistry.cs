@@ -31,13 +31,16 @@ namespace BizFlow.Abstractions
         /// </returns>
         IReadOnlyList<Pipeline> GetAll();
 
+
         /// <summary>
-        /// Registers a new pipeline with the registry.
+        /// Registers a new pipeline with the registry asynchronously.
         /// </summary>
         /// <param name="pipeline">
         /// The pipeline to register. Must not be <see langword="null"/> and must
         /// have a non-empty, non-whitespace <see cref="Pipeline.Name"/>.
         /// </param>
+        /// <param name="ct">A cancellation token to observe while waiting for the task to complete.</param>
+        /// <returns>A task that represents the asynchronous registration operation.</returns>
         /// <exception cref="ArgumentNullException">
         /// <paramref name="pipeline"/> is <see langword="null"/>.
         /// </exception>
@@ -48,12 +51,15 @@ namespace BizFlow.Abstractions
         /// A pipeline with the same name is already registered, or a runtime state
         /// with the same name already exists in the pipeline state store.
         /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The <paramref name="ct"/> was cancelled.
+        /// </exception>
         /// <remarks>
         /// On success, <see cref="OnAdded"/> is raised for the newly registered
         /// pipeline. Subscribers to <see cref="OnAdded"/> are invoked outside the
         /// registry lock; see <see cref="OnAdded"/> for details.
         /// </remarks>
-        void Create(Pipeline pipeline);
+        Task CreateAsync(Pipeline pipeline, CancellationToken ct = default);
 
         /// <summary>
         /// Removes a pipeline from the registry.

@@ -16,7 +16,7 @@ namespace BizFlow.Abstractions.Model
         /// Gets or sets the operation type identifier used to resolve the specific <see cref="IWorker"/> 
         /// implementation from the dependency injection container.
         /// </summary>
-        public string? TypeOperationId { get; set; }
+        public required string TypeOperationId { get; set; }
 
         /// <summary>
         /// Gets or sets the order in which this item should be executed relative to other items in the pipeline.

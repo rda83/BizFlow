@@ -23,20 +23,20 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
-        var pipelineRegistry = services.GetRequiredService<IPipelineRegistry>();
-        pipelineRegistry.Create(new BizFlow.Abstractions.Model.Pipeline()
-        {
-            Name = "test",
-            Schedule = new IntervalSchedule(TimeSpan.FromSeconds(15)),
-            PipelineItems = new List<BizFlow.Abstractions.Model.PipelineItem>()
-                        {
-                            new BizFlow.Abstractions.Model.PipelineItem()
-                            {
-                                TypeOperationId = "print-message",
-                                Description = "Распечатка сообщения.",
-                            }
-                        }
-        });
+        //var pipelineRegistry = services.GetRequiredService<IPipelineRegistry>();
+        //pipelineRegistry.Create(new BizFlow.Abstractions.Model.Pipeline()
+        //{
+        //    Name = "test",
+        //    Schedule = new IntervalSchedule(TimeSpan.FromSeconds(15)),
+        //    PipelineItems = new List<BizFlow.Abstractions.Model.PipelineItem>()
+        //                {
+        //                    new BizFlow.Abstractions.Model.PipelineItem()
+        //                    {
+        //                        TypeOperationId = "print-message",
+        //                        Description = "Распечатка сообщения.",
+        //                    }
+        //                }
+        //});
 
         //pipelineRegistry.Create(new BizFlow.Abstractions.Model.Pipeline()
         //{
