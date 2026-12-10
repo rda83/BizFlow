@@ -71,10 +71,12 @@ namespace BizFlow.Core
         public event EventHandler<string>? OnRemoved;
 
         /// <inheritdoc/>
-        public IReadOnlyList<Pipeline> GetAll()
+        public Task<IReadOnlyList<Pipeline>> GetAllAsync(CancellationToken ct = default)
         {
+            ct.ThrowIfCancellationRequested();
+
             var result = _pipelineDefinitions.Values.ToArray();
-            return result;
+            return Task.FromResult<IReadOnlyList<Pipeline>>(result);
         }
 
         /// <inheritdoc/>
@@ -135,8 +137,10 @@ namespace BizFlow.Core
         }
 
         /// <inheritdoc/>
-        public bool Remove(string pipelineName)
+        public Task<bool> RemoveAsync(string pipelineName, CancellationToken ct = default)
         {
+            ct.ThrowIfCancellationRequested();
+
             if (string.IsNullOrWhiteSpace(pipelineName))
             {
                 throw new ArgumentException("Pipeline name is required.", nameof(pipelineName));
@@ -174,12 +178,14 @@ namespace BizFlow.Core
                         pipelineName);
                 }
             }          
-            return removed;
+            return Task.FromResult(removed);
         }
 
         /// <inheritdoc/>
-        public bool Exist(string pipelineName)
+        public Task<bool> ExistAsync(string pipelineName, CancellationToken ct = default)
         {
+            ct.ThrowIfCancellationRequested();
+
             if (string.IsNullOrWhiteSpace(pipelineName))
             {
                 throw new ArgumentException("Pipeline name is required.", nameof(pipelineName));
@@ -187,7 +193,7 @@ namespace BizFlow.Core
 
             var result = _pipelineDefinitions.ContainsKey(pipelineName);
             
-            return result;
+            return Task.FromResult(result);
         }
     }
 }

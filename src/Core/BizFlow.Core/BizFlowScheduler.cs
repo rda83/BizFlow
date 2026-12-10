@@ -85,7 +85,7 @@ namespace BizFlow.Core
             while (!appStoppingToken.IsCancellationRequested)
             {
                
-                var pipelines = _pipelineRegistry.GetAll();
+                var pipelines = await _pipelineRegistry.GetAllAsync();
 
                 foreach (var pipeline in pipelines)
                 {

@@ -21,15 +21,20 @@ namespace BizFlow.Abstractions
     public interface IPipelineRegistry
     {
         /// <summary>
-        /// Returns a snapshot of all currently registered pipelines.
+        /// Asynchronously returns a snapshot of all currently registered pipelines.
         /// </summary>
+        /// <param name="ct">A cancellation token to observe while waiting for the task to complete.</param>
         /// <returns>
-        /// A read-only list containing every pipeline registered at the moment
+        /// A task that represents the asynchronous operation. The task result contains 
+        /// a read-only list containing every pipeline registered at the moment
         /// the method was called. The returned collection is a snapshot and is
-        /// not affected by subsequent <see cref="Create"/> or <see cref="Remove"/>
+        /// not affected by subsequent <see cref="CreateAsync"/> or <see cref="RemoveAsync"/>
         /// calls. Never <see langword="null"/>; may be empty.
         /// </returns>
-        IReadOnlyList<Pipeline> GetAll();
+        /// <exception cref="OperationCanceledException">
+        /// The <paramref name="ct"/> was cancelled.
+        /// </exception>
+        Task<IReadOnlyList<Pipeline>> GetAllAsync(CancellationToken ct = default);
 
 
         /// <summary>
@@ -62,13 +67,15 @@ namespace BizFlow.Abstractions
         Task CreateAsync(Pipeline pipeline, CancellationToken ct = default);
 
         /// <summary>
-        /// Removes a pipeline from the registry.
+        /// Asynchronously removes a pipeline from the registry.
         /// </summary>
         /// <param name="pipelineName">
         /// The name of the pipeline to remove. Must not be <see langword="null"/>,
         /// empty, or whitespace-only.
         /// </param>
+        /// <param name="ct">A cancellation token to observe while waiting for the task to complete.</param>
         /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains 
         /// <see langword="true"/> if the pipeline was removed; <see langword="false"/>
         /// if no pipeline with the given name is registered, or if the pipeline is
         /// currently being executed (only pipelines in the <c>Waiting</c> state can
@@ -77,28 +84,36 @@ namespace BizFlow.Abstractions
         /// <exception cref="ArgumentException">
         /// <paramref name="pipelineName"/> is empty or whitespace-only.
         /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// The <paramref name="ct"/> was cancelled.
+        /// </exception>
         /// <remarks>
         /// On success, <see cref="OnRemoved"/> is raised for the removed pipeline
         /// name. Subscribers to <see cref="OnRemoved"/> are invoked outside the
         /// registry lock; see <see cref="OnAdded"/> for the ordering caveat.
         /// </remarks>
-        bool Remove(string pipelineName);
+        Task<bool> RemoveAsync(string pipelineName, CancellationToken ct = default);
 
         /// <summary>
-        /// Determines whether a pipeline with the specified name is registered.
+        /// Asynchronously determines whether a pipeline with the specified name is registered.
         /// </summary>
         /// <param name="pipelineName">
         /// The name of the pipeline to check. Must not be <see langword="null"/>,
         /// empty, or whitespace-only.
         /// </param>
+        /// <param name="ct">A cancellation token to observe while waiting for the task to complete.</param>
         /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains 
         /// <see langword="true"/> if a pipeline with the given name is registered;
         /// otherwise, <see langword="false"/>.
         /// </returns>
         /// <exception cref="ArgumentException">
         /// <paramref name="pipelineName"/> is empty or whitespace-only.
         /// </exception>
-        bool Exist(string pipelineName);
+        /// <exception cref="OperationCanceledException">
+        /// The <paramref name="ct"/> was cancelled.
+        /// </exception>
+        Task<bool> ExistAsync(string pipelineName, CancellationToken ct = default);
 
         /// <summary>
         /// Raised after a pipeline is successfully registered (both the definition

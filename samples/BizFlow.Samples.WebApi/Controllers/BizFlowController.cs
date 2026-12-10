@@ -1,7 +1,7 @@
 ﻿using BizFlow.Abstractions;
 using BizFlow.Abstractions.Features.AddPipeline;
+using BizFlow.Abstractions.Features.DeletePipeline;
 using BizFlow.Abstractions.Model;
-using BizFlow.Core.Features;
 using BizFlow.Core.Internal.Features.CancelPipeline;
 using BizFlow.Core.Internal.Features.StartNowPipeline;
 using BizFlow.Core.Internal.Features.StatusPipeline;
@@ -104,6 +104,31 @@ namespace BizFlow.Samples.WebApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Удаление пайплайна
+        /// </summary>
+        /// <returns>Результат выполнения операции</returns>
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BizFlowCommandResult))]
+        [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(BizFlowCommandResult))]
+        [HttpDelete("{name}")]
+        public async Task<IActionResult> DeletePipelineAsync(
+            [FromServices] IDeletePipelineHandler deletePipelineHandler,
+            string name,
+            CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return BadRequest($"Pipeline name is required.");
+            }
+
+            DeletePipelineCommand command = new DeletePipelineCommand()
+            {
+                Name = name,
+            };
+
+            var result = await deletePipelineHandler.DeletePipelineAsync(command, ct);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
 
         private static AddPipelineCommand MapToCommand(
             string name,
@@ -172,37 +197,9 @@ namespace BizFlow.Samples.WebApi.Controllers
             public JsonElement Options { get; set; }
         }
 
-
         #endregion
 
 
-        // Добавление нового пайплайна - нужно сделать два метода для интервального и крон
-
-
-
-        /// <summary>
-        /// Добавление нового пайплайна
-        /// </summary>
-        /// <returns>Результат выполнения операции</returns>
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BizFlowCommandResult))]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [Consumes("application/json")]
-        [HttpPost("pipeline")]
-        public async Task<IActionResult> CreatePipelineAsync(AddPipelineCommand command,
-            [FromServices] IAddPipelineHandler addPipelineHandler)
-        {
-            throw new NotImplementedException();
-
-            //if (!ModelState.IsValid)
-            //{
-            //    return BadRequest(ModelState);
-            //}
-
-            //var result = await addPipelineHandler.AddPipelineAsync(command);
-
-            //return Ok(result);
-        }
 
         /// <summary>
         /// Удаление пайплайна
@@ -410,21 +407,21 @@ namespace BizFlow.Samples.WebApi.Controllers
         }
 
 
-        /// <summary>
-        /// Отладка механизма удаления пайплайна
-        /// </summary>
-        /// <returns>Результат выполнения операции</returns>
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BizFlowCommandResult))]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [Consumes("application/json")]
-        [HttpDelete("pipeline/remove/{pipelineName}")]
-        public async Task<IActionResult> DeletePipelineTest([FromRoute] string pipelineName,
-            [FromServices] IPipelineRegistry pipelineRegistry)
-        {
-            var result = pipelineRegistry.Remove(pipelineName);
-            return Ok(result);
-        }
+        ///// <summary>
+        ///// Отладка механизма удаления пайплайна
+        ///// </summary>
+        ///// <returns>Результат выполнения операции</returns>
+        //[ProducesResponseType(StatusCodes.Status200OK, Type = typeof(BizFlowCommandResult))]
+        //[ProducesResponseType(StatusCodes.Status204NoContent)]
+        //[ProducesResponseType(StatusCodes.Status400BadRequest)]
+        //[Consumes("application/json")]
+        //[HttpDelete("pipeline/remove/{pipelineName}")]
+        //public async Task<IActionResult> DeletePipelineTest([FromRoute] string pipelineName,
+        //    [FromServices] IPipelineRegistry pipelineRegistry)
+        //{
+        //    var result = pipelineRegistry.Remove(pipelineName);
+        //    return Ok(result);
+        //}
 
         // DEBUG >
     }

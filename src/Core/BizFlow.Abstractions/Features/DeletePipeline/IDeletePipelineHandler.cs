@@ -1,6 +1,6 @@
 ﻿using BizFlow.Abstractions.Model;
 
-namespace BizFlow.Core.Internal.Features.DeletePipeline
+namespace BizFlow.Abstractions.Features.DeletePipeline
 {
     public interface IDeletePipelineHandler
     {

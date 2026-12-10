@@ -1,5 +1,6 @@
 ﻿using BizFlow.Abstractions;
 using BizFlow.Abstractions.Features.AddPipeline;
+using BizFlow.Abstractions.Features.DeletePipeline;
 using BizFlow.Abstractions.Model;
 using BizFlow.Core.Features;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,6 +52,7 @@ namespace BizFlow.Core.Services.DI
             services.AddSingleton<ICancellationService>(sp => sp.GetRequiredService<BizFlowScheduler>());
 
             services.AddScoped<IAddPipelineHandler, AddPipelineHandler>();
+            services.AddScoped<IDeletePipelineHandler, DeletePipelineHandler>();
 
             return services;
         }
