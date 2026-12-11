@@ -345,7 +345,7 @@ namespace BizFlow.Core
         /// <inheritdoc/>
         public bool Cancel(string pipelineName)
         {
-            _logger.LogInformation("Cancel pipeline: '{PipelineName}'.", pipelineName); // LOG-OK
+            _logger.LogInformation("Cancel pipeline: '{PipelineName}'.", pipelineName);
             return _pipelineStateService.TryCancel(pipelineName);
         }
     }

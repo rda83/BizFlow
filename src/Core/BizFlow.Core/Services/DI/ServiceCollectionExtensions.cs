@@ -1,5 +1,6 @@
 ﻿using BizFlow.Abstractions;
 using BizFlow.Abstractions.Features.AddPipeline;
+using BizFlow.Abstractions.Features.CancelPipeline;
 using BizFlow.Abstractions.Features.DeletePipeline;
 using BizFlow.Abstractions.Model;
 using BizFlow.Core.Features;
@@ -53,6 +54,7 @@ namespace BizFlow.Core.Services.DI
 
             services.AddScoped<IAddPipelineHandler, AddPipelineHandler>();
             services.AddScoped<IDeletePipelineHandler, DeletePipelineHandler>();
+            services.AddScoped<ICancelPipelineHandler, CancelPipelineHandler>();
 
             return services;
         }
