@@ -1,5 +1,4 @@
-﻿
-namespace BizFlow.Core.Internal.Features.StartNowPipeline
+﻿namespace BizFlow.Abstractions.Features.StartNowPipeline
 {
     public class StartNowPipelineCommand
     {

@@ -1,10 +1,10 @@
 ﻿using BizFlow.Abstractions.Model;
 
-namespace BizFlow.Core.Internal.Features.StartNowPipeline
+namespace BizFlow.Abstractions.Features.StartNowPipeline
 {
     public interface IStartNowPipelineHandler
     {
         Task<BizFlowCommandResult> StartNowPipelineAsync(StartNowPipelineCommand command,
-            CancellationToken cancellationToken = default);
+            CancellationToken ct = default);
     }
 }

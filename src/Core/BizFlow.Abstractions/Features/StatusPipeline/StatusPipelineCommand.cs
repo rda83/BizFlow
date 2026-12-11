@@ -1,5 +1,4 @@
-﻿
-namespace BizFlow.Core.Internal.Features.StatusPipeline
+﻿namespace BizFlow.Abstractions.Features.StatusPipeline
 {
     public class StatusPipelineCommand
     {

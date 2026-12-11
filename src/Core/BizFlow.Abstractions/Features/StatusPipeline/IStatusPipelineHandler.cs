@@ -1,6 +1,6 @@
 ﻿using BizFlow.Abstractions.Model;
 
-namespace BizFlow.Core.Internal.Features.StatusPipeline
+namespace BizFlow.Abstractions.Features.StatusPipeline
 {
     public interface IStatusPipelineHandler
     {
