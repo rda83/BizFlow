@@ -13,7 +13,6 @@
 	<PackageTags>pipeline;task;scheduling;cron;workflow</PackageTags>
 	<PackageLicenseExpression>MIT</PackageLicenseExpression>
 	<RepositoryUrl>https://github.com/rda83/BizFlow</RepositoryUrl>
-	<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 	  
   </PropertyGroup>
 
