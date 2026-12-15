@@ -4,6 +4,11 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PackageId>BizFlow.Abstractions</PackageId>
+    <Version>1.0.3-beta</Version>
+    <RepositoryUrl>https://github.com/rda83/BizFlow</RepositoryUrl>
+    <Description>Task pipeline management system for .NET</Description>
+    <PackageTags>pipeline;task;scheduling;cron;workflow</PackageTags>
   </PropertyGroup>
 
 </Project>

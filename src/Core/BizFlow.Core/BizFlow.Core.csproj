@@ -5,8 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 	  
-	<PackageId>BizFlow</PackageId>
-	<Version>1.0.2-beta</Version>
+	<PackageId>BizFlow.Core</PackageId>
+	<Version>1.0.3-beta</Version>
 	<Authors>Denis R. (RDA83)</Authors>
 	<Description>Task pipeline management system for .NET</Description>
 
