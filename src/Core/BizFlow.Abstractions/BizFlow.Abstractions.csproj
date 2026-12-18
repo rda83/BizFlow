@@ -6,9 +6,11 @@
     <Nullable>enable</Nullable>
     <PackageId>BizFlow.Abstractions</PackageId>
     <Version>1.0.3-beta</Version>
+	<Authors>Denis R. (RDA83)</Authors>
     <RepositoryUrl>https://github.com/rda83/BizFlow</RepositoryUrl>
     <Description>Task pipeline management system for .NET</Description>
     <PackageTags>pipeline;task;scheduling;cron;workflow</PackageTags>
+	<PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
 </Project>
